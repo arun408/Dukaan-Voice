@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Fuse from 'fuse.js'
 import './App.css'
 import Auth from './Auth'
-import { supabase } from './supabase'
+import { supabase, isSupabaseConfigured } from './supabase'
 
 const initialTransactions = [
   {
@@ -2640,6 +2640,8 @@ const voiceAssistantTranslations = {
 }
 
 const getSavedData = () => {
+  if (!isSupabaseConfigured) return null
+
   try {
     const savedData = localStorage.getItem('dukaanVoiceData')
     return savedData ? JSON.parse(savedData) : null
@@ -2833,6 +2835,11 @@ function App() {
   const [showTopProfileMenu, setShowTopProfileMenu] = useState(false)
 
   useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setAuthLoading(false)
+      return
+    }
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
       setAuthLoading(false)
@@ -5064,7 +5071,7 @@ function App() {
     return <div className="auth-container">Loading...</div>
   }
 
-  if (!user) {
+  if (!user && isSupabaseConfigured) {
     return <Auth onAuthSuccess={setUser} />
   }
   return (

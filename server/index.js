@@ -7,10 +7,21 @@ const cors = require('cors')
 
 const app = express()
 const upload = multer({ storage: multer.memoryStorage() })
+const requireSarvamKey = (req, res, next) => {
+  if (!process.env.SARVAM_API_KEY) {
+    return res.status(503).json({
+      error: 'Sarvam API key not set. Voice service is unavailable in demo mode.',
+    })
+  }
 
-app.use(cors({ origin: 'http://localhost:5173' }))
+  next()
+}
 
-app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
+app.use(cors({
+  origin: ['http://localhost:5173', 'http://localhost:3000'],
+}))
+
+app.post('/api/transcribe', requireSarvamKey, upload.single('audio'), async (req, res) => {
   console.log('Audio upload request received')
   try {
     if (!req.file) {
@@ -64,7 +75,7 @@ app.post('/api/transcribe', upload.single('audio'), async (req, res) => {
 
 app.use(express.json())
 
-app.post('/api/translate', async (req, res) => {
+app.post('/api/translate', requireSarvamKey, async (req, res) => {
   try {
     const { text, targetLanguage } = req.body || {}
 
@@ -143,7 +154,7 @@ app.post('/api/translate', async (req, res) => {
   }
 })
 
-app.post('/api/transliterate', async (req, res) => {
+app.post('/api/transliterate', requireSarvamKey, async (req, res) => {
   try {
     const { text, targetLanguage } = req.body || {}
 
@@ -205,7 +216,7 @@ app.post('/api/transliterate', async (req, res) => {
   }
 })
 
-app.post('/api/tts', async (req, res) => {
+app.post('/api/tts', requireSarvamKey, async (req, res) => {
   try {
     const { text, languageCode } = req.body || {}
 
@@ -263,6 +274,6 @@ app.post('/api/tts', async (req, res) => {
   }
 })
 
-app.listen(5000, () => {
+app.listen(5000, '0.0.0.0', () => {
   console.log('Dukaan Voice server running on port 5000')
 })
