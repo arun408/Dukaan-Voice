@@ -62,21 +62,79 @@ Dukaan-Voice/
 ├── public/
 ├── server/
 │   ├── index.js
-│   └── package.json
+│   ├── package.json
+│   └── Dockerfile
 ├── src/
+├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
+├── .env.example
 ├── .gitignore
-├── README.md
 ├── package.json
+├── README.md
 └── vite.config.js
 ```
 
 ## Getting Started
 
+There are two ways to run Dukaan Voice: using Docker (recommended) or using Node.js manually.
+
+## Option 1: Run with Docker (Recommended)
+
+### Prerequisites
+
+- Docker Desktop installed and running.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/arun408/Dukaan-Voice.git
+```
+
+### 2. Open the Project Folder
+
+```bash
+cd Dukaan-Voice
+```
+
+### 3. Build and Start the Application
+
+```bash
+docker compose up --build -d
+```
+
+### 4. Open the Application
+
+Open your browser and visit:
+
+```text
+http://localhost:3000
+```
+
+### 5. Stop the Application
+
+```bash
+docker compose down
+```
+
+### Docker Environment Configuration
+
+The application supports a demo mode that can start without Supabase or Sarvam AI credentials.
+
+For full functionality:
+
+- Configure Supabase project credentials using the environment variables expected by `src/supabase.js`.
+- Configure `SARVAM_API_KEY` for AI-powered voice, translation, and speech services.
+
+Never commit API keys or secret credentials to GitHub.
+
+## Option 2: Run Manually with Node.js
+
 ### Prerequisites
 
 - Node.js and npm
-- A Supabase project
-- A Sarvam AI API key
+- A Supabase project (for authentication and cloud data storage)
+- A Sarvam AI API key (for AI voice services)
 
 ### 1. Clone the Repository
 
@@ -86,6 +144,8 @@ cd Dukaan-Voice
 ```
 
 ### 2. Install Frontend Dependencies
+
+From the project root:
 
 ```bash
 npm install
@@ -98,7 +158,7 @@ cd server
 npm install
 ```
 
-### 4. Configure Environment Variables
+### 4. Configure Backend Environment Variables
 
 Create a `.env` file inside the `server` folder:
 
@@ -106,16 +166,23 @@ Create a `.env` file inside the `server` folder:
 SARVAM_API_KEY=your_sarvam_api_key
 ```
 
-Configure the Supabase project URL and anon/publishable key using the environment variable names expected by `src/supabase.js`.
+### 5. Configure Frontend Environment Variables
 
-**Important:** Never commit API keys or other secret credentials to GitHub.
+Create a `.env` file in the project root:
 
-### 5. Start the Backend
+```env
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+```
 
-From the `server` folder, run:
+Use your own Supabase project credentials.
+
+### 6. Start the Backend
+
+From the `server` folder:
 
 ```bash
-node index.js
+npm start
 ```
 
 The backend runs at:
@@ -124,9 +191,9 @@ The backend runs at:
 http://localhost:5000
 ```
 
-### 6. Start the Frontend
+### 7. Start the Frontend
 
-Open a second terminal in the project root and run:
+Open a second terminal in the project root:
 
 ```bash
 npm run dev
@@ -138,6 +205,12 @@ Vite runs the frontend at:
 http://localhost:5173
 ```
 
+## Security
+
+- Environment files containing secrets are excluded from Git using `.gitignore`.
+- Never commit API keys, database credentials, or other private information.
+- Use your own Supabase and Sarvam AI credentials when configuring the application.
+
 ## Project Vision
 
 Our vision is to make everyday business management more accessible to India's small shop owners through simple interfaces, local language support, and voice-first interactions.
@@ -146,9 +219,11 @@ Our vision is to make everyday business management more accessible to India's sm
 
 ## Author
 
-Arun Pratap Singh
+**Arun Pratap Singh**
 
-GitHub: https://github.com/arun408
+- GitHub: https://github.com/arun408
+- Project Repository: https://github.com/arun408/Dukaan-Voice
+- Demo Video: https://youtu.be/Ej_n4ecOaMM
 
 ## License
 
